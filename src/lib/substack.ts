@@ -1,4 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
+import { readFile, writeFile } from 'node:fs/promises';
 import { site } from '../site';
 
 export interface Post {
@@ -48,49 +49,72 @@ let cache: Promise<Post[]> | undefined;
 
 /**
  * Reads the Substack RSS feed when the site is built.
- * On GitHub (CI) a failed fetch stops the build, so the live site keeps its last good version.
- * Locally it returns an empty list and the site shows a link to Substack instead.
+ *
+ * Substack sometimes blocks requests from GitHub's servers, so a copy of the feed is kept in
+ * src/data/substack-feed.xml. If the live feed can't be reached, the build uses that copy.
+ * Building locally (npm run dev / npm run build) refreshes the copy whenever the live feed loads.
  */
 export function getPosts(): Promise<Post[]> {
   cache ??= load();
   return cache;
 }
 
+const SAVED_FEED = 'src/data/substack-feed.xml';
+
+async function fetchLive(): Promise<string> {
+  const feedUrl = process.env.SUBSTACK_FEED_URL || `${site.substack}/feed`;
+  const res = await fetch(feedUrl, {
+    signal: AbortSignal.timeout(15_000),
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+      Accept: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5',
+      'Accept-Language': 'en-GB,en;q=0.9',
+    },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const xml = await res.text();
+  if (!xml.includes('<rss')) throw new Error('response was not an RSS feed');
+  return xml;
+}
+
 async function load(): Promise<Post[]> {
+  let xml: string | undefined;
   try {
-    const feedUrl = process.env.SUBSTACK_FEED_URL || `${site.substack}/feed`;
-    const res = await fetch(feedUrl, {
-      signal: AbortSignal.timeout(15_000),
-      headers: { 'User-Agent': 'base60.tech site build' },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const xml = await res.text();
-    const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '' });
-    const data = parser.parse(xml);
-    const items = data?.rss?.channel?.item ?? [];
-    const list = Array.isArray(items) ? items : [items];
-    return list
-      .map((item: any): Post => {
-        const title = decode(String(item.title ?? ''));
-        const url = String(item.link ?? site.substack);
-        return {
-          slug: slugFrom(url, title),
-          title,
-          url,
-          date: new Date(item.pubDate),
-          subtitle: decode(String(item.description ?? '')),
-          intro: introFrom(String(item['content:encoded'] ?? '')),
-          image: item.enclosure?.url,
-        };
-      })
-      .filter((p) => p.title && p.slug)
-      .sort((a, b) => b.date.getTime() - a.date.getTime());
+    xml = await fetchLive();
+    if (!process.env.CI) await writeFile(SAVED_FEED, xml).catch(() => {});
   } catch (err) {
-    const msg = `[substack] Could not load feed: ${(err as Error).message}`;
-    if (process.env.CI) throw new Error(`${msg}. Stopping the build so the live site keeps its articles.`);
-    console.warn(msg);
-    return [];
+    console.warn(`[substack] Live feed unavailable (${(err as Error).message}), using the saved copy.`);
+    xml = await readFile(SAVED_FEED, 'utf-8').catch(() => undefined);
+    if (!xml) {
+      console.warn('[substack] No saved copy found either, so the site will link to Substack instead.');
+      return [];
+    }
   }
+  return parse(xml);
+}
+
+function parse(xml: string): Post[] {
+  const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '' });
+  const data = parser.parse(xml);
+  const items = data?.rss?.channel?.item ?? [];
+  const list = Array.isArray(items) ? items : [items];
+  return list
+    .map((item: any): Post => {
+      const title = decode(String(item.title ?? ''));
+      const url = String(item.link ?? site.substack);
+      return {
+        slug: slugFrom(url, title),
+        title,
+        url,
+        date: new Date(item.pubDate),
+        subtitle: decode(String(item.description ?? '')),
+        intro: introFrom(String(item['content:encoded'] ?? '')),
+        image: item.enclosure?.url,
+      };
+    })
+    .filter((p) => p.title && p.slug)
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
 export const formatDate = (d: Date) =>

@@ -67,7 +67,11 @@ Articles come from `gregtidanian.substack.com/feed` each time the site builds. E
 
 Substack's feed only includes your most recent articles (around 20), so older ones drop off the site as you publish more.
 
-If the feed can't be reached during a build on GitHub, the build stops and the live site keeps its last version, so articles never disappear by accident. Locally, the site just shows a link to Substack instead.
+Substack sometimes blocks requests from GitHub's servers, so a saved copy of the feed lives in `src/data/substack-feed.xml`. If the live feed can't be reached during a build, the site uses the saved copy. Running `npm run dev` or `npm run build` on your own computer refreshes the copy; commit and push it afterwards. To refresh it without Node installed:
+
+```bash
+curl -fsSL -A "Mozilla/5.0" https://gregtidanian.substack.com/feed -o src/data/substack-feed.xml
+```
 
 ## Going live (one-time setup)
 
