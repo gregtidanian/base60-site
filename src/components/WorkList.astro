@@ -1,0 +1,89 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectImage from './ProjectImage.astro';
+
+interface Props {
+  projects: CollectionEntry<'work'>[];
+  full?: boolean;
+}
+const { projects, full = false } = Astro.props;
+---
+
+<ul class="work-list">
+  {
+    projects.map((p) => (
+      <li>
+        <a class="row" href={`/work/${p.id}/`}>
+          <div class="media">
+            <ProjectImage
+              src={p.data.cover}
+              alt={p.data.coverAlt}
+              title={p.data.title}
+              position={p.data.coverPosition}
+              fit={p.data.coverFit}
+              widths={[400, 700, 1000]}
+              sizes="(min-width: 56rem) 34vw, 100vw"
+            />
+          </div>
+          <div class="text">
+            <h3>{p.data.title}</h3>
+            <p class="disc">{p.data.discipline}</p>
+            <p class="sum">{full ? p.data.summary : p.data.lede}</p>
+            <span class="more">Read the case study</span>
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .work-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  li {
+    border-bottom: 1px solid var(--rule);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    text-decoration: none;
+    align-items: center;
+  }
+  h3 {
+    font-size: var(--step-3);
+  }
+  .disc {
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-weight: 500;
+  }
+  .sum {
+    margin-top: 1rem;
+    max-width: 58ch;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .row:hover .more {
+    text-decoration-thickness: 2px;
+  }
+  .row:hover h3 {
+    color: var(--brand);
+  }
+  @media (max-width: 56rem) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

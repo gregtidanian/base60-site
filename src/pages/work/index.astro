@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WorkList from '../../components/WorkList.astro';
+
+const projects = (await getCollection('work', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Base title="Work" description="Case studies from base60.tech: electronics, firmware and prototyping for hardware startups and design studios.">
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Work</h1>
+      <p>From early prototypes to small-batch production, for startups and the design studios that work with them.</p>
+    </div>
+  </section>
+  <section class="wrap list">
+    <WorkList projects={projects} full />
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    padding-block: clamp(3rem, 7vw, 5rem) 2rem;
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 800;
+  }
+  .page-head p {
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    color: var(--muted);
+    max-width: 48ch;
+  }
+  .list {
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+</style>

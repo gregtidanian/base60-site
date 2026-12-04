@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Message sent">
+  <section class="wrap done">
+    <h1>Message sent.</h1>
+    <p>Greg will reply to you by email. In the meantime, <a href="/work/">have a look at the work</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .done {
+    padding-block: clamp(4rem, 12vw, 9rem);
+  }
+  h1 {
+    font-size: var(--step-3);
+  }
+  p {
+    margin-top: 1rem;
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src?: ImageMetadata;
+  alt?: string;
+  title: string;
+  widths?: number[];
+  sizes?: string;
+  class?: string;
+  eager?: boolean;
+  position?: string;
+  fit?: 'cover' | 'contain';
+}
+
+const {
+  src,
+  alt = '',
+  title,
+  widths = [480, 800, 1200, 1600],
+  sizes = '100vw',
+  class: cls,
+  eager,
+  position = '50% 50%',
+  fit = 'cover',
+} = Astro.props;
+---
+
+{
+  src ? (
+    <Image
+      src={src}
+      alt={alt}
+      widths={widths.filter((w) => w <= src.width).concat(src.width < widths[0] ? [src.width] : [])}
+      sizes={sizes}
+      class:list={['pimg', fit === 'contain' && 'contain', cls]}
+      style={`object-position: ${position}`}
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  ) : (
+    <div class:list={['pimg', 'perfboard', 'placeholder', cls]} role="img" aria-label={`Photo of ${title} coming soon`}>
+      <span>{title}</span>
+    </div>
+  )
+}
+
+<style>
+  .pimg {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 0.5rem;
+  }
+  .contain {
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--rule);
+  }
+  .placeholder {
+    display: flex;
+    align-items: flex-end;
+    padding: 1.25rem;
+  }
+  .placeholder span {
+    font-weight: 700;
+    font-stretch: var(--wide);
+    font-size: var(--step-1);
+    background: var(--brand);
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+  }
+</style>

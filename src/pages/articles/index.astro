@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/substack';
+import { site } from '../../site';
+
+const posts = await getPosts();
+---
+
+<Base title="Articles" description="Greg Tidanian on engineering and management in hardware startups.">
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Articles</h1>
+      <p>
+        Articles on engineering and management in hardware startups. Each one is published in full on Substack, where
+        you can subscribe for new pieces.
+      </p>
+      <a class="btn btn-solid" href={site.substack}>Subscribe on Substack</a>
+    </div>
+  </section>
+  <section class="wrap list">
+    <PostList posts={posts} />
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    padding-block: clamp(3rem, 7vw, 5rem) 2.5rem;
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 800;
+  }
+  .page-head p {
+    margin: 1rem 0 1.75rem;
+    font-size: var(--step-1);
+    color: var(--muted);
+    max-width: 50ch;
+  }
+  .list {
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+</style>

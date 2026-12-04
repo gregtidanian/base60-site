@@ -1,0 +1,261 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProjectImage from '../../components/ProjectImage.astro';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('work', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return projects.map((p, i) => ({
+    params: { slug: p.id },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'work'>;
+  next: CollectionEntry<'work'>;
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+---
+
+<Base title={data.title} description={data.summary} image={data.cover?.src}>
+  <article>
+    <header class:list={['cs-head', 'on-brand', { 'has-cover': data.cover }]}>
+      <div class="wrap">
+        <a class="back" href="/work/">All work</a>
+        <h1>{data.title}</h1>
+        <p class="lede">{data.lede}</p>
+        <dl class="meta">
+          <div>
+            <dt>Client</dt>
+            <dd>{data.clientUrl ? <a href={data.clientUrl}>{data.client}</a> : data.client}</dd>
+          </div>
+          <div>
+            <dt>Discipline</dt>
+            <dd>{data.discipline}</dd>
+          </div>
+          {
+            data.year && (
+              <div>
+                <dt>Year</dt>
+                <dd>{data.year}</dd>
+              </div>
+            )
+          }
+        </dl>
+      </div>
+    </header>
+
+    {
+      data.cover && (
+        <div class="wrap cover">
+          <ProjectImage
+            src={data.cover}
+            alt={data.coverAlt}
+            title={data.title}
+            position={data.coverPosition}
+            fit={data.coverFit}
+            eager
+            sizes="(min-width: 76rem) 76rem, 100vw"
+          />
+        </div>
+      )
+    }
+
+    <div class="wrap body">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside>
+        <h2>Services</h2>
+        <ul>
+          {data.services.map((s) => <li>{s}</li>)}
+        </ul>
+        <a class="btn btn-solid" href="/contact/">Discuss a similar project</a>
+      </aside>
+    </div>
+
+    {
+      (data.gallery?.length || data.videos?.length) && (
+        <section class="wrap gallery" aria-label={`Photos and videos of ${data.title}`}>
+          {data.videos?.map((v) => (
+            <figure>
+              <video
+                src={v.src}
+                poster={v.poster}
+                aria-label={v.alt}
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              />
+              {v.caption && <figcaption>{v.caption}</figcaption>}
+            </figure>
+          ))}
+          {data.gallery?.map((g) => (
+            <figure>
+              <Image src={g.src} alt={g.alt} widths={[500, 800, 1200]} sizes="(min-width: 76rem) 25rem, (min-width: 40rem) 50vw, 100vw" />
+              {g.caption && <figcaption>{g.caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )
+    }
+  </article>
+
+  <nav class="next" aria-label="Next project">
+    <div class="wrap">
+      <a href={`/work/${next.id}/`}>
+        <span>Next project</span>
+        <strong>{next.data.title}</strong>
+      </a>
+    </div>
+  </nav>
+</Base>
+
+<script>
+  // Respect reduced-motion settings: stop the loops and give people play controls instead.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const v of document.querySelectorAll<HTMLVideoElement>('.gallery video')) {
+      v.removeAttribute('autoplay');
+      v.pause();
+      v.controls = true;
+    }
+  }
+</script>
+
+<style>
+  .cs-head {
+    background: var(--brand);
+    color: var(--silk);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .cs-head.has-cover {
+    padding-bottom: clamp(6rem, 14vw, 11rem);
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 800;
+  }
+  .lede {
+    margin-top: 1.25rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 48ch;
+    opacity: 0.92;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 3rem;
+    margin: 2.5rem 0 0;
+  }
+  .meta dt {
+    font-size: var(--step--1);
+    opacity: 0.7;
+  }
+  .meta dd {
+    margin: 0.2rem 0 0;
+    font-weight: 600;
+  }
+  .cover {
+    margin-top: calc(-1 * clamp(5rem, 12vw, 9.5rem));
+  }
+  .cover :global(.pimg) {
+    aspect-ratio: 16 / 8;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+  aside {
+    align-self: start;
+    position: sticky;
+    top: 2rem;
+    border-top: 2px solid var(--ink);
+    padding-top: 1rem;
+  }
+  aside h2 {
+    font-size: var(--step-0);
+    font-stretch: 112%;
+  }
+  aside ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 1.5rem;
+    color: var(--muted);
+  }
+  aside li + li {
+    margin-top: 0.4rem;
+  }
+  .gallery {
+    columns: 3 16rem;
+    column-gap: 1.25rem;
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+  .gallery figure {
+    margin: 0 0 1.25rem;
+    break-inside: avoid;
+  }
+  .gallery :global(img),
+  .gallery video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    background: var(--tint);
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .next {
+    border-top: 1px solid var(--rule);
+  }
+  .next a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block: 2.5rem;
+    text-decoration: none;
+  }
+  .next span {
+    color: var(--muted);
+  }
+  .next strong {
+    font-size: var(--step-3);
+    font-stretch: var(--wide);
+    line-height: 1.1;
+  }
+  .next a:hover strong {
+    color: var(--brand);
+  }
+  @media (max-width: 56rem) {
+    .body {
+      grid-template-columns: 1fr;
+    }
+    aside {
+      position: static;
+    }
+    .cover :global(.pimg) {
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>

@@ -1,0 +1,243 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Ticks from '../components/Ticks.astro';
+import WorkList from '../components/WorkList.astro';
+import PostList from '../components/PostList.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getPosts } from '../lib/substack';
+import { site } from '../site';
+
+const projects = (await getCollection('work', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const posts = (await getPosts()).slice(0, 3);
+
+const services = [
+  {
+    name: 'Electronics design',
+    text: 'Schematics and board layout, regulatory compliance and manufacturing support.',
+  },
+  { name: 'Firmware development', text: 'Embedded software written for each device and how it will be used.' },
+  {
+    name: 'Prototyping and manufacture',
+    text: 'Prototyping and validation, cost and quality optimisation, BOM review, and working with manufacturing partners from test runs to production.',
+  },
+  {
+    name: 'Fractional CTO',
+    text: 'Part-time technical leadership covering your roadmap, development process and alignment with business goals.',
+  },
+  {
+    name: 'Project management',
+    text: 'Coordinating teams, resources and timelines, with defined milestones, risk mitigation and clear communication.',
+  },
+  {
+    name: 'Technical writing',
+    text: 'Documentation, white papers and articles for both expert and non-technical readers.',
+  },
+];
+---
+
+<Base>
+  <section class="hero on-brand">
+    <div class="wrap">
+      <h1>Hardware engineering for startups, design studios and accelerators.</h1>
+      <p class="sub">
+        Ambitious founders shouldn't have to compromise on good engineering practice. base60.tech brings electronics,
+        firmware and prototyping expertise to small teams, from the first build to small-batch manufacture.
+      </p>
+      <div class="actions">
+        <a class="btn btn-solid" href="/contact/">Get in touch</a>
+        <a class="btn btn-line" href="/work/">See the work</a>
+      </div>
+    </div>
+    <div class="wrap tick-row">
+      <Ticks />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="work-h">Selected work</h2>
+        <a href="/work/">All projects</a>
+      </div>
+      <WorkList projects={projects} />
+    </div>
+  </section>
+
+  <section class="section services-sec" aria-labelledby="services-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="services-h">What we do</h2>
+        <p class="intro">
+          Hardware startups face challenges that large consultancies aren't built for: fast development, tight
+          deadlines and lean teams. base60.tech brings experience of taking products from early prototype to delivery
+          inside startups, tailored to a single discipline or several.
+        </p>
+      </div>
+      <dl class="services">
+        {
+          services.map((s) => (
+            <div>
+              <dt>{s.name}</dt>
+              <dd>{s.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="writing-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="writing-h">Articles</h2>
+        <a href="/articles/">All articles</a>
+      </div>
+      <p class="intro writing-intro">
+        Articles on engineering and management in hardware startups, published on Substack.
+      </p>
+      <PostList posts={posts} />
+    </div>
+  </section>
+
+  <section id="contact" class="contact perfboard" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="card">
+        <div class="card-text">
+          <h2 id="contact-h">Let's talk about your hardware.</h2>
+          <p>
+            Tell us what you're building and where it's at, and Greg will reply by email. Or write to
+            <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+          <p>base60.tech also works with freelancers across hardware. If you're one, get in touch too.</p>
+        </div>
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    background: var(--brand);
+    color: var(--silk);
+    padding-top: clamp(3.5rem, 9vw, 7.5rem);
+  }
+  .hero h1 {
+    font-size: var(--step-4);
+    font-weight: 800;
+    max-width: 18ch;
+  }
+  .sub {
+    margin-top: 1.5rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 44ch;
+    opacity: 0.9;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .tick-row {
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+    color: var(--silk);
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .head h2 {
+    font-size: var(--step-2);
+  }
+  .head a {
+    font-weight: 600;
+  }
+  .intro {
+    color: var(--muted);
+    max-width: 52ch;
+  }
+  .writing-intro {
+    margin: -1rem 0 2rem;
+  }
+
+  .services-sec {
+    background: var(--tint);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .split h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+  .services {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 2.5rem;
+    margin: 0;
+  }
+  .services div {
+    border-top: 2px solid var(--ink);
+    padding-top: 0.9rem;
+  }
+  dt {
+    font-weight: 700;
+    font-stretch: 112%;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  dd {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+  }
+
+  .contact {
+    padding-block: clamp(4rem, 10vw, 7rem);
+  }
+  .card {
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: 0.5rem;
+  }
+  .card h2 {
+    font-size: var(--step-3);
+  }
+  .card-text p {
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+  @media (max-width: 56rem) {
+    .card {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 36rem) {
+    .services {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

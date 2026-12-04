@@ -1,0 +1,151 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatDate, type Post } from '../../lib/substack';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+---
+
+<Base title={post.title} description={post.subtitle || post.intro[0]} image={post.image} canonicalOverride={post.url}>
+  <article class="wrap article">
+    <a class="back" href="/articles/">All articles</a>
+    <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
+    <h1>{post.title}</h1>
+    {post.subtitle && <p class="subtitle">{post.subtitle}</p>}
+
+    {post.image && <img class="cover" src={post.image} alt="" loading="eager" decoding="async" />}
+
+    {
+      post.intro.length > 0 && (
+        <div class="intro">
+          {post.intro.map((para) => (
+            <p>{para}</p>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="continue">
+      <a class="btn btn-solid" href={post.url}>Read the full article on Substack</a>
+      <a class="sub" href={site.substack}>Subscribe for new articles</a>
+    </div>
+  </article>
+
+  {
+    (newer || older) && (
+      <nav class="wrap pager" aria-label="More articles">
+        {older && (
+          <a href={`/articles/${older.slug}/`}>
+            <span>Older</span>
+            <strong>{older.title}</strong>
+          </a>
+        )}
+        {newer && (
+          <a class="newer" href={`/articles/${newer.slug}/`}>
+            <span>Newer</span>
+            <strong>{newer.title}</strong>
+          </a>
+        )}
+      </nav>
+    )
+  }
+</Base>
+
+<style>
+  .article {
+    max-width: 46rem;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 3rem;
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+  time {
+    display: block;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  h1 {
+    margin-top: 0.5rem;
+    font-size: var(--step-3);
+  }
+  .subtitle {
+    margin-top: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .cover {
+    margin-top: 2rem;
+    width: 100%;
+    border-radius: 0.5rem;
+  }
+  .intro {
+    margin-top: 2rem;
+    position: relative;
+  }
+  .intro p + p {
+    margin-top: 1rem;
+  }
+  /* The preview fades out, to show the article continues on Substack. */
+  .intro::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 5rem;
+    background: linear-gradient(to bottom, transparent, var(--paper));
+  }
+  .continue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .sub {
+    font-weight: 600;
+  }
+  .pager {
+    max-width: 46rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    border-top: 1px solid var(--rule);
+    padding-block: 2rem 4rem;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+  .pager .newer {
+    grid-column: 2;
+    text-align: right;
+  }
+  .pager span {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .pager strong {
+    font-stretch: 110%;
+  }
+  .pager a:hover strong {
+    color: var(--brand);
+  }
+</style>

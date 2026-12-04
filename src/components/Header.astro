@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/base60-logo.png';
+import { site } from '../site';
+const path = Astro.url.pathname;
+const links = [
+  { href: '/work/', label: 'Work' },
+  { href: '/articles/', label: 'Articles' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="mark" href="/" aria-label={`${site.name}, home`}>
+      <Image src={logo} alt="" width={40} height={40} densities={[1, 2]} loading="eager" />
+      <span>base60.tech</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="btn btn-solid call" href="/contact/" aria-current={path.startsWith('/contact') ? 'page' : undefined}>Get in touch</a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 4.5rem;
+  }
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 800;
+    font-stretch: var(--wide);
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    margin-right: auto;
+  }
+  .mark img {
+    width: 40px;
+    height: 40px;
+    border-radius: 0.4rem;
+  }
+  ul {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    text-decoration: none;
+    font-weight: 500;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .call {
+    padding: 0.5rem 1rem;
+    font-size: var(--step--1);
+  }
+  @media (max-width: 40rem) {
+    .bar {
+      gap: 1rem;
+    }
+    .mark span {
+      font-size: 1.1rem;
+    }
+    .call {
+      display: none;
+    }
+  }
+</style>

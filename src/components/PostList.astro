@@ -1,0 +1,84 @@
+---
+import { formatDate, type Post } from '../lib/substack';
+import { site } from '../site';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+{
+  posts.length ? (
+    <ul class="posts">
+      {posts.map((p) => (
+        <li>
+          <a href={`/articles/${p.slug}/`}>
+            <time datetime={p.date.toISOString()}>{formatDate(p.date)}</time>
+            <h3>{p.title}</h3>
+            {p.subtitle && <p>{p.subtitle}</p>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="empty">
+      <p>
+        Articles couldn't be loaded just now. <a href={site.substack}>Read them on Substack</a>.
+      </p>
+    </div>
+  )
+}
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  li {
+    border-bottom: 1px solid var(--rule);
+  }
+  a {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2rem;
+    padding-block: 1.5rem;
+    text-decoration: none;
+  }
+  time {
+    grid-row: span 2;
+    color: var(--muted);
+    font-size: var(--step--1);
+    padding-top: 0.3rem;
+  }
+  h3 {
+    font-size: var(--step-1);
+    font-stretch: 110%;
+  }
+  p {
+    margin-top: 0.5rem;
+    max-width: 62ch;
+    color: var(--muted);
+  }
+  a:hover h3 {
+    color: var(--brand);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .empty {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding-block: 1.5rem;
+  }
+  @media (max-width: 40rem) {
+    a {
+      grid-template-columns: 1fr;
+    }
+    time {
+      grid-row: auto;
+    }
+  }
+</style>
