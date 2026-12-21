@@ -1,19 +1,19 @@
 ---
 title: Scentient
-discipline: Electronics, firmware and manufacture
-summary: Scentient adds smell to virtual reality. Its Escents wearable releases scents from interchangeable pods in time with VR, simulations and immersive experiences. In partnership with industrial design consultancy Studio Matter, base60 designed the product's electronics, including the boards inside each scent pod, tuned them for vapour output, wrote the firmware that recognises each pod and reports it to the app, and supported the first manufacturing run and compliance preparation.
-lede: A wearable that brings smell into virtual reality. In partnership with Studio Matter, base60 delivered the complete electronics, PCB set and firmware, through to a first manufacturing run.
+discipline: Electronics and firmware redesign for production
+summary: A wearable that brings smell into virtual reality. Working with industrial design consultancy Studio Matter, base60 redesigned and optimised Scentient's existing electronics and firmware for production, through to a first manufacturing run.
+lede: A wearable that brings smell into virtual reality. Working with Studio Matter, base60 redesigned and optimised Scentient's existing electronics and firmware for production, through to a first manufacturing run.
 tags: [Wearables, PCB design, Firmware, Manufacture]
 services:
-  - Electronics design and component selection
-  - PCB design and layout
-  - Embedded firmware development
+  - Electronics redesign and component selection
+  - PCB redesign and layout
+  - Embedded firmware rework
   - Hardware-to-app integration
   - Manufacturing and compliance preparation
 client: Scentient, with Studio Matter
 clientUrl: https://www.scentient.tech/
 cover: ./cover.jpg
-coverAlt: The white Escents wearable held in two hands against a black background
+coverAlt: The white scent wearable held in two hands against a black background
 gallery:
   - src: ./oscilloscope.jpg
     alt: An oscilloscope showing digital signal traces
@@ -27,19 +27,20 @@ videos:
     alt: A scent pod circuit board inside the wearable housing, its green light turning on
     caption: A pod board powering up inside the wearable
 order: 4
+noindex: true
 ---
 
 ## Brief
 
 Scentient is breaking the digital barrier with scent. Its Escents wearable sits around the neck and releases scents on cue, giving developers, researchers and creative studios a way to add smell to VR, simulations and live installations. The project has been featured in WIRED and Forbes and supported by Innovate UK.
 
-Studio Matter, a London industrial design and engineering consultancy, led the product's redesign for pilot production and launch. base60 joined as their electronics and firmware partner, responsible for everything electronic inside the product.
+Studio Matter, a London industrial design and engineering consultancy, led the product's redesign for pilot production and launch. base60 joined as their electronics and firmware partner, redesigning Scentient's existing electronics and firmware for production.
 
 ## Designing with the product, not around it
 
 We worked alongside Studio Matter from the start, so board shapes, component placement and connections were developed together with the form, the pods and the way the device is assembled.
 
-We designed every PCB in the assembly: the main electronics in the wearable and the small boards built into each interchangeable scent pod.
+We redesigned every PCB in the assembly, building on Scentient's existing electronics: the main board in the wearable and the small boards built into each interchangeable scent pod.
 
 ## Tuning for vapour output
 
@@ -47,7 +48,7 @@ How much scent a pod releases depends as much on the electronics driving it as o
 
 ## Firmware that knows its pods
 
-Scent pods are swapped in and out, so the device needs to know what it is holding. We wrote the embedded firmware, including pod-type detection, so the wearable identifies each pod as it is inserted.
+Scent pods are swapped in and out, so the device needs to know what it is holding. We reworked Scentient's existing embedded firmware for the redesigned hardware, including pod-type detection, so the wearable identifies each pod as it is inserted.
 
 We then made sure that information flows through to Scentient's app, so experiences can trigger the right scents and users can see what is loaded.
 

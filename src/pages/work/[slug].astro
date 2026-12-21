@@ -25,7 +25,7 @@ const { data } = project;
 const { Content } = await render(project);
 ---
 
-<Base title={data.title} description={data.summary} image={data.cover?.src}>
+<Base title={data.title} description={data.summary} image={data.cover?.src} noindex={data.noindex}>
   <article>
     <header class:list={['cs-head', 'on-brand', { 'has-cover': data.cover }]}>
       <div class="wrap">

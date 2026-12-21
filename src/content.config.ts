@@ -19,6 +19,8 @@ const work = defineCollection({
       year: z.string().optional(),
       order: z.number(),
       draft: z.boolean().default(false),
+      // Keep the page live and linked from the site, but ask search engines not to list it.
+      noindex: z.boolean().default(false),
       cover: image().optional(),
       coverAlt: z.string().optional(),
       // Which part of the cover to keep when it's cropped, e.g. "50% 60%" (left-right, top-bottom).

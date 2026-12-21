@@ -10,9 +10,11 @@ interface Props {
   image?: string;
   // Points search engines at the original (used by article pages, whose full text lives on Substack).
   canonicalOverride?: string;
+  // Ask search engines not to list this page (it stays reachable from the site).
+  noindex?: boolean;
 }
 
-const { title, description = site.description, image, canonicalOverride } = Astro.props;
+const { title, description = site.description, image, canonicalOverride, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Hardware engineering partner`;
 const canonical = canonicalOverride ?? new URL(Astro.url.pathname, Astro.site);
 ---
@@ -24,7 +26,7 @@ const canonical = canonicalOverride ?? new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="Greg Tidanian on Substack" href={`${site.substack}/feed`} />    <meta property="og:type" content="website" />
